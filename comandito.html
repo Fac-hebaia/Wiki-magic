@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Comandito</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #080608;
+      --surface: #100810;
+      --card: #150d15;
+      --border: #2a0f1a;
+      --red: #c0192c;
+      --red2: #e8304a;
+      --red-glow: rgba(192,25,44,0.3);
+      --text: #f0e0e0;
+      --muted: #7a5060;
+      --success: #4a8c6a;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      background:var(--bg); color:var(--text);
+      font-family:'Crimson Pro',serif;
+      min-height:100vh; overflow-x:hidden;
+    }
+    body::before {
+      content:''; position:fixed; inset:0;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events:none; z-index:0;
+    }
+
+    /* AUTH */
+    #auth-screen {
+      display:flex; align-items:center; justify-content:center;
+      min-height:100vh; position:relative; z-index:1;
+      background:radial-gradient(ellipse at center,rgba(192,25,44,0.07) 0%,transparent 70%);
+    }
+    .auth-box {
+      background:var(--card); border:1px solid var(--border);
+      padding:44px 40px; width:430px; position:relative;
+      animation:fadeUp 0.6s ease;
+      box-shadow:0 0 80px rgba(0,0,0,0.9),0 0 40px rgba(192,25,44,0.04);
+    }
+    .auth-box::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:2px;
+      background:linear-gradient(90deg,transparent,var(--red),transparent);
+    }
+    .auth-emblem { text-align:center; margin-bottom:24px; }
+    .chicken-logo { display:inline-block; animation:pulse-glow 3s ease-in-out infinite; }
+    @keyframes pulse-glow {
+      0%,100% { filter:drop-shadow(0 0 8px rgba(192,25,44,0.4)); }
+      50% { filter:drop-shadow(0 0 28px rgba(192,25,44,0.9)); }
+    }
+    .site-title {
+      font-family:'Cinzel',serif; font-weight:900;
+      font-size:30px; letter-spacing:4px; color:var(--red);
+      text-transform:uppercase; text-shadow:0 0 30px var(--red-glow);
+    }
+    .site-subtitle { font-style:italic; color:var(--muted); font-size:14px; margin-top:4px; letter-spacing:1px; }
+    .ornament { display:flex; align-items:center; gap:10px; margin:18px 0; }
+    .ornament::before,.ornament::after {
+      content:''; flex:1; height:1px;
+      background:linear-gradient(90deg,transparent,rgba(192,25,44,0.4),transparent);
+    }
+    .ornament span { color:var(--red); font-size:10px; opacity:0.5; }
+    .tab-row { display:flex; border:1px solid var(--border); overflow:hidden; margin-bottom:24px; }
+    .tab-btn {
+      flex:1; padding:10px; border:none; background:transparent; color:var(--muted);
+      font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px;
+      text-transform:uppercase; cursor:pointer; transition:all 0.2s;
+    }
+    .tab-btn.active { background:rgba(192,25,44,0.12); color:var(--red); border-bottom:2px solid var(--red); }
+    label {
+      display:block; font-family:'Cinzel',serif; font-size:10px;
+      letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:6px;
+    }
+    input[type="text"],input[type="email"],input[type="password"],textarea,select {
+      width:100%; background:var(--surface); border:1px solid var(--border);
+      padding:11px 14px; color:var(--text); font-family:'Crimson Pro',serif;
+      font-size:16px; outline:none; transition:border-color 0.2s;
+    }
+    input:focus,textarea:focus { border-color:rgba(192,25,44,0.5); }
+    textarea { resize:vertical; min-height:80px; }
+    .form-group { margin-bottom:16px; }
+    .btn {
+      width:100%; padding:12px; border:none; font-family:'Cinzel',serif;
+      font-weight:700; font-size:11px; letter-spacing:2px;
+      text-transform:uppercase; cursor:pointer; transition:all 0.25s;
+    }
+    .btn-primary {
+      background:linear-gradient(135deg,#8b0f1e,#c0192c,#8b0f1e);
+      color:#ffd0d8; box-shadow:0 2px 16px rgba(192,25,44,0.25);
+    }
+    .btn-primary:hover {
+      background:linear-gradient(135deg,#c0192c,#e8304a,#c0192c);
+      box-shadow:0 4px 24px rgba(192,25,44,0.5); transform:translateY(-1px);
+    }
+    .btn-secondary { background:transparent; color:var(--red); border:1px solid rgba(192,25,44,0.3); }
+    .btn-secondary:hover { border-color:var(--red); background:rgba(192,25,44,0.06); }
+    .btn-danger { background:transparent; color:#c06060; border:1px solid rgba(139,32,32,0.4); font-size:10px; padding:7px 14px; width:auto; }
+    .btn-danger:hover { background:rgba(139,32,32,0.1); }
+    .btn-sm { font-size:10px; padding:8px 16px; width:auto; letter-spacing:1.5px; }
+    .error-msg { color:#c06060; font-size:14px; margin-top:10px; text-align:center; font-style:italic; }
+    .success-msg { color:#6aaa6a; font-size:14px; margin-top:10px; text-align:center; font-style:italic; }
+    .hidden { display:none !important; }
+
+    /* APP */
+    #app-screen { display:none; min-height:100vh; position:relative; z-index:1; }
+    .sidebar {
+      position:fixed; left:0; top:0; bottom:0; width:220px;
+      background:var(--surface); border-right:1px solid var(--border);
+      display:flex; flex-direction:column; padding:24px 14px; z-index:10;
+    }
+    .sidebar-logo {
+      display:flex; align-items:center; gap:10px;
+      padding-bottom:18px; border-bottom:1px solid var(--border); margin-bottom:20px;
+    }
+    .sidebar-logo-text {
+      font-family:'Cinzel',serif; font-weight:900; font-size:14px;
+      letter-spacing:2px; color:var(--red); text-transform:uppercase;
+      text-shadow:0 0 12px var(--red-glow);
+    }
+    .nav-item {
+      display:flex; align-items:center; gap:10px; padding:10px 12px;
+      cursor:pointer; color:var(--muted); font-family:'Cinzel',serif;
+      font-size:10px; letter-spacing:1.5px; text-transform:uppercase;
+      transition:all 0.2s; margin-bottom:2px; border:none;
+      background:none; width:100%; text-align:left;
+    }
+    .nav-item:hover { color:var(--text); background:rgba(192,25,44,0.05); }
+    .nav-item.active { color:var(--red); background:rgba(192,25,44,0.1); border-left:2px solid var(--red); }
+    .nav-icon { font-size:15px; }
+    .sidebar-footer { margin-top:auto; padding:12px; border:1px solid var(--border); }
+    .user-label { font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+    .user-name { font-size:15px; color:var(--text); margin-bottom:10px; }
+
+    .main { margin-left:220px; padding:36px 44px; min-height:100vh; }
+    .page { display:none; animation:fadeUp 0.3s ease; }
+    .page.active { display:block; }
+    .page-title {
+      font-family:'Cinzel',serif; font-weight:900; font-size:26px;
+      letter-spacing:2px; color:var(--red); text-transform:uppercase;
+      margin-bottom:4px; text-shadow:0 0 20px rgba(192,25,44,0.2);
+    }
+    .page-subtitle { color:var(--muted); font-style:italic; font-size:15px; margin-bottom:28px; }
+
+    .stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:28px; }
+    .stat-card {
+      background:var(--card); border:1px solid var(--border);
+      padding:20px; position:relative; overflow:hidden;
+    }
+    .stat-card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:1px;
+      background:linear-gradient(90deg,transparent,var(--red),transparent); opacity:0.4;
+    }
+    .stat-label { font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+    .stat-value { font-family:'Cinzel',serif; font-weight:900; font-size:38px; color:var(--red); text-shadow:0 0 20px rgba(192,25,44,0.3); }
+
+    .card { background:var(--card); border:1px solid var(--border); padding:20px; margin-bottom:12px; transition:border-color 0.2s; }
+    .card:hover { border-color:rgba(192,25,44,0.3); }
+    .card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+    .card-title { font-family:'Cinzel',serif; font-weight:700; font-size:14px; }
+    .card-desc { color:var(--muted); font-size:15px; line-height:1.5; }
+    .card-actions { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+
+    .badge { font-family:'Cinzel',serif; font-size:9px; letter-spacing:1px; text-transform:uppercase; padding:3px 10px; }
+    .badge-red { background:rgba(192,25,44,0.15); color:var(--red); border:1px solid rgba(192,25,44,0.2); }
+    .badge-gray { background:rgba(255,255,255,0.05); color:var(--muted); border:1px solid var(--border); }
+
+    .form-card { background:var(--card); border:1px solid var(--border); padding:24px; margin-bottom:24px; position:relative; }
+    .form-card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(192,25,44,0.3),transparent); }
+    .form-card-title { font-family:'Cinzel',serif; font-weight:700; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--red); margin-bottom:18px; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+
+    .cartas-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:16px; margin-top:16px; }
+    .carta-card {
+      background:var(--card); border:1px solid var(--border);
+      padding:0; cursor:pointer; transition:all 0.2s; overflow:hidden;
+    }
+    .carta-card:hover { border-color:var(--red); transform:translateY(-2px); box-shadow:0 8px 24px rgba(192,25,44,0.2); }
+    .carta-card img { width:100%; display:block; }
+    .carta-card-info { padding:10px; }
+    .carta-card-nombre { font-family:'Cinzel',serif; font-size:11px; color:var(--text); margin-bottom:4px; letter-spacing:0.5px; }
+    .carta-card-precio { font-family:'Cinzel',serif; font-size:10px; color:var(--red); }
+
+    .carta-detalle { display:none; background:var(--card); border:1px solid var(--border); padding:20px; margin-top:16px; animation:fadeUp 0.3s ease; }
+    .carta-detalle.visible { display:flex; gap:20px; align-items:flex-start; }
+    .carta-img { width:200px; border:1px solid var(--border); flex-shrink:0; }
+    .carta-info h3 { font-family:'Cinzel',serif; font-size:16px; color:var(--red); margin-bottom:6px; }
+    .carta-info p { font-size:15px; color:var(--muted); margin-bottom:4px; }
+    .carta-oracle { font-style:italic; color:var(--text); font-size:14px; line-height:1.6; margin-top:8px; }
+    .carta-precio { color:var(--red); font-family:'Cinzel',serif; font-size:12px; margin-top:8px; letter-spacing:1px; }
+
+    .ranking-row {
+      display:flex; align-items:center; gap:14px;
+      background:var(--card); border:1px solid var(--border);
+      padding:14px 18px; margin-bottom:8px; transition:border-color 0.2s;
+    }
+    .ranking-row:hover { border-color:rgba(192,25,44,0.3); }
+    .ranking-num { font-family:'Cinzel',serif; font-weight:900; font-size:20px; color:var(--border); width:32px; }
+    .ranking-row:nth-child(1) .ranking-num { color:var(--red); }
+    .ranking-row:nth-child(2) .ranking-num { color:#8b2030; }
+    .ranking-row:nth-child(3) .ranking-num { color:#5a1020; }
+    .ranking-nombre { flex:1; font-size:16px; }
+    .ranking-votos { font-family:'Cinzel',serif; font-size:11px; color:var(--muted); letter-spacing:1px; }
+
+    #toast {
+      position:fixed; bottom:28px; right:28px; background:var(--card);
+      border:1px solid var(--border); padding:12px 20px; font-size:15px;
+      z-index:999; display:none; animation:fadeUp 0.3s ease; font-style:italic;
+    }
+    #toast.success { border-color:rgba(74,140,106,0.5); color:#6aaa6a; }
+    #toast.error { border-color:rgba(192,25,44,0.5); color:var(--red); }
+
+    .empty-state { text-align:center; padding:50px 20px; color:var(--muted); }
+    .empty-icon { font-size:36px; margin-bottom:12px; opacity:0.4; }
+    .empty-text { font-style:italic; font-size:16px; }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(14px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+  </style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- ═══ AUTH ════════════════════════════════════ -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-emblem">
+      <div class="chicken-logo">
+        <svg width="90" height="90" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- cuerpo -->
+          <ellipse cx="50" cy="63" rx="22" ry="19" fill="#c0192c"/>
+          <!-- ala -->
+          <ellipse cx="37" cy="66" rx="13" ry="8" fill="#8b0f1e" transform="rotate(-15 37 66)"/>
+          <!-- cuello -->
+          <rect x="44" y="43" width="12" height="14" rx="5" fill="#c0192c"/>
+          <!-- cabeza -->
+          <ellipse cx="50" cy="36" rx="13" ry="12" fill="#c0192c"/>
+          <!-- cresta roja -->
+          <path d="M43 26 Q41 17 46 20 Q43 11 49 15 Q48 7 53 12 Q56 7 58 15 Q62 12 60 20 Q64 17 62 26" fill="#e8304a"/>
+          <!-- pico -->
+          <path d="M58 36 L67 33 L65 39 Z" fill="#f5a020"/>
+          <!-- papada -->
+          <ellipse cx="61" cy="42" rx="5" ry="3.5" fill="#e8304a"/>
+          <!-- ojo -->
+          <circle cx="55" cy="33" r="3.5" fill="#1a0808"/>
+          <circle cx="56.2" cy="31.8" r="1.2" fill="white"/>
+          <!-- patas -->
+          <line x1="44" y1="81" x2="40" y2="93" stroke="#f5a020" stroke-width="3" stroke-linecap="round"/>
+          <line x1="57" y1="81" x2="61" y2="93" stroke="#f5a020" stroke-width="3" stroke-linecap="round"/>
+          <line x1="40" y1="93" x2="33" y2="96" stroke="#f5a020" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="40" y1="93" x2="38" y2="98" stroke="#f5a020" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="40" y1="93" x2="45" y2="98" stroke="#f5a020" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="61" y1="93" x2="56" y2="98" stroke="#f5a020" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="61" y1="93" x2="63" y2="98" stroke="#f5a020" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="61" y1="93" x2="67" y2="96" stroke="#f5a020" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- lupa del juez -->
+          <circle cx="31" cy="48" r="9" stroke="#f5a020" stroke-width="2.5" fill="rgba(245,160,32,0.08)"/>
+          <line x1="37" y1="55" x2="44" y2="61" stroke="#f5a020" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="site-title">Comandito</div>
+      <div class="site-subtitle">Tu refugio de Commander</div>
+    </div>
+    <div class="ornament"><span>✦</span></div>
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab('login')">Entrar</button>
+      <button class="tab-btn" onclick="switchTab('register')">Registrarse</button>
+    </div>
+    <!-- LOGIN -->
+    <div id="login-form">
+      <div class="form-group"><label>Usuario</label><input type="text" id="login-username" placeholder="tu_usuario"/></div>
+      <div class="form-group"><label>Contraseña</label><input type="password" id="login-password" placeholder="••••••••"/></div>
+      <button class="btn btn-primary" onclick="doLogin()">Ingresar al Vault</button>
+      <div id="login-error" class="error-msg hidden"></div>
+    </div>
+    <!-- REGISTER -->
+    <div id="register-form" class="hidden">
+      <div class="form-group"><label>Usuario</label><input type="text" id="reg-username" placeholder="tu_usuario"/></div>
+      <div class="form-group"><label>Email</label><input type="email" id="reg-email" placeholder="tu@email.com"/></div>
+      <div class="form-group"><label>Contraseña</label><input type="password" id="reg-password" placeholder="••••••••"/></div>
+      <button class="btn btn-primary" onclick="doRegister()">Crear cuenta</button>
+      <div id="reg-error" class="error-msg hidden"></div>
+      <div id="reg-success" class="success-msg hidden"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP ════════════════════════════════════ -->
+<div id="app-screen">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <svg width="26" height="26" viewBox="0 0 100 100" fill="none">
+        <ellipse cx="50" cy="63" rx="22" ry="19" fill="#c0192c"/>
+        <rect x="44" y="43" width="12" height="14" rx="5" fill="#c0192c"/>
+        <ellipse cx="50" cy="36" rx="13" ry="12" fill="#c0192c"/>
+        <path d="M43 26 Q41 17 46 20 Q43 11 49 15 Q48 7 53 12 Q56 7 58 15 Q62 12 60 20 Q64 17 62 26" fill="#e8304a"/>
+        <path d="M58 36 L67 33 L65 39 Z" fill="#f5a020"/>
+        <circle cx="55" cy="33" r="3.5" fill="#1a0808"/>
+        <circle cx="56.2" cy="31.8" r="1.2" fill="white"/>
+      </svg>
+      <div class="sidebar-logo-text">Comandito</div>
+    </div>
+    <button class="nav-item active" onclick="showPage('dashboard',this)"><span class="nav-icon">⬡</span> Dashboard</button>
+    <button class="nav-item" onclick="showPage('cartas',this)"><span class="nav-icon">🔍</span> Buscar Cartas</button>
+    <button class="nav-item" onclick="showPage('mazos',this)"><span class="nav-icon">📚</span> Mis Mazos</button>
+    <button class="nav-item" onclick="showPage('foro',this)"><span class="nav-icon">💬</span> Foro</button>
+    <button class="nav-item" onclick="showPage('ranking',this)"><span class="nav-icon">🏆</span> Ranking</button>
+    <div class="sidebar-footer">
+      <div class="user-label">Invocador</div>
+      <div class="user-name" id="sidebar-username">—</div>
+      <button class="btn btn-secondary btn-sm" onclick="logout()">Salir</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-title">Dashboard</div>
+      <div class="page-subtitle" id="dash-subtitle">Bienvenido de vuelta, invocador.</div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Mis Mazos</div><div class="stat-value" id="stat-mazos">0</div></div>
+        <div class="stat-card"><div class="stat-label">Posts en el Foro</div><div class="stat-value" id="stat-posts">0</div></div>
+        <div class="stat-card"><div class="stat-label">Cartas en Ranking</div><div class="stat-value" id="stat-ranking">0</div></div>
+      </div>
+      <div class="form-card">
+        <div class="form-card-title">Crear mazo rápido</div>
+        <div class="grid-2">
+          <div class="form-group"><label>Nombre del mazo</label><input type="text" id="dash-mazo-nombre" placeholder="Mi mazo épico"/></div>
+          <div class="form-group"><label>Comandante</label><input type="text" id="dash-mazo-comandante" placeholder="Nombre del comandante"/></div>
+        </div>
+        <div class="form-group"><label>Descripción (opcional)</label><input type="text" id="dash-mazo-desc" placeholder="Una breve descripción..."/></div>
+        <button class="btn btn-primary" style="width:auto;padding:12px 28px" onclick="crearMazo('dash')">+ Crear Mazo</button>
+      </div>
+      <div class="form-card-title" style="font-family:'Cinzel',serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:14px;">Últimos mazos</div>
+      <div id="dash-mazos-list"><div class="empty-state"><div class="empty-icon">📚</div><div class="empty-text">Aún no has creado ningún mazo.</div></div></div>
+    </div>
+
+    <!-- BUSCAR CARTAS -->
+    <div class="page" id="page-cartas">
+      <div class="page-title">Buscar Cartas</div>
+      <div class="page-subtitle">Consulta el oráculo de Scryfall.</div>
+      <div class="form-card">
+        <div class="form-card-title">Búsqueda</div>
+        <div style="display:flex;gap:12px;align-items:flex-end">
+          <div class="form-group" style="flex:1;margin:0">
+            <label>Nombre de la carta</label>
+            <input type="text" id="carta-buscar" placeholder="Sol Ring, Flavor Judge..." onkeydown="if(event.key==='Enter')buscarCarta()"/>
+          </div>
+          <button class="btn btn-primary btn-sm" style="height:44px;padding:0 24px" onclick="buscarCarta()">Buscar</button>
+        </div>
+        <div id="carta-error" class="error-msg hidden"></div>
+        <div class="cartas-grid" id="cartas-grid"></div>
+      </div>
+
+      <div class="carta-detalle" id="carta-detalle">
+        <img class="carta-img" id="carta-img" src="" alt="carta"/>
+        <div class="carta-info">
+          <h3 id="carta-nombre"></h3>
+          <p id="carta-tipo"></p>
+          <p id="carta-mana"></p>
+          <p class="carta-oracle" id="carta-texto"></p>
+          <p class="carta-precio" id="carta-precio"></p>
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-primary btn-sm" onclick="preVotar()">⬆ Votar esta carta</button>
+          </div>
+        </div>
+      </div>
+      <div class="form-card">
+        <div class="form-card-title">Agregar al mazo</div>
+        <div class="grid-2">
+          <div class="form-group"><label>ID del Mazo</label><input type="text" id="agregar-mazo-id" placeholder="ID del mazo"/></div>
+          <div class="form-group"><label>Cantidad</label><input type="text" id="agregar-cantidad" placeholder="1" value="1"/></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="agregarCartaAlMazo()">+ Agregar al Mazo</button>
+      </div>
+    </div>
+
+    <!-- MAZOS -->
+    <div class="page" id="page-mazos">
+      <div class="page-title">Mis Mazos</div>
+      <div class="page-subtitle">Administra tu colección de mazos.</div>
+      <div class="form-card">
+        <div class="form-card-title">Nuevo Mazo</div>
+        <div class="grid-2">
+          <div class="form-group"><label>Nombre</label><input type="text" id="mazo-nombre" placeholder="Nombre del mazo"/></div>
+          <div class="form-group"><label>Comandante</label><input type="text" id="mazo-comandante" placeholder="Nombre del comandante"/></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label>Descripción</label><input type="text" id="mazo-desc" placeholder="Opcional"/></div>
+          <div class="form-group"><label>Formato</label>
+            <select id="mazo-formato">
+              <option value="commander">Commander</option>
+              <option value="legacy">Legacy</option>
+              <option value="modern">Modern</option>
+              <option value="standard">Standard</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="crearMazo('full')">+ Crear Mazo</button>
+      </div>
+      <div id="mazos-list"><div class="empty-state"><div class="empty-icon">📚</div><div class="empty-text">No tienes mazos todavía.</div></div></div>
+    </div>
+
+    <!-- FORO -->
+    <div class="page" id="page-foro">
+      <div class="page-title">Foro</div>
+      <div class="page-subtitle">Comparte estrategias con la comunidad.</div>
+      <div class="form-card">
+        <div class="form-card-title">Nuevo Post</div>
+        <div class="form-group"><label>Título</label><input type="text" id="post-titulo" placeholder="¿De qué querés hablar?"/></div>
+        <div class="form-group"><label>Contenido</label><textarea id="post-contenido" placeholder="Escribí tu post..."></textarea></div>
+        <button class="btn btn-primary btn-sm" onclick="crearPost()">Publicar</button>
+      </div>
+      <div id="posts-list"><div class="empty-state"><div class="empty-icon">💬</div><div class="empty-text">El foro está vacío. ¡Sé el primero!</div></div></div>
+      <div id="post-detalle" class="hidden">
+        <button class="btn btn-secondary btn-sm" onclick="volverAlForo()" style="margin-bottom:16px">← Volver</button>
+        <div class="form-card">
+          <div class="form-card-title" id="detalle-titulo"></div>
+          <p id="detalle-contenido" style="font-size:16px;line-height:1.7;color:var(--text)"></p>
+        </div>
+        <div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:12px;">Comentarios</div>
+        <div id="comentarios-list" style="margin-bottom:16px"></div>
+        <div class="form-card">
+          <div class="form-card-title">Agregar comentario</div>
+          <div class="form-group"><textarea id="comentario-texto" placeholder="Tu comentario..."></textarea></div>
+          <button class="btn btn-primary btn-sm" onclick="crearComentario()">Comentar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RANKING -->
+    <div class="page" id="page-ranking">
+      <div class="page-title">Ranking</div>
+      <div class="page-subtitle">Las cartas más votadas por la comunidad.</div>
+      <div class="form-card">
+        <div class="form-card-title">Votar una carta</div>
+        <div class="grid-2">
+          <div class="form-group"><label>Nombre de la carta</label><input type="text" id="voto-carta-nombre" placeholder="Buscala primero en Buscar Cartas"/></div>
+          <div class="form-group"><label>ID Scryfall</label><input type="text" id="voto-carta-id" placeholder="Se rellena automáticamente"/></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="votarCarta()">⬆ Votar</button>
+      </div>
+      <div id="ranking-list"><div class="empty-state"><div class="empty-icon">🏆</div><div class="empty-text">Sin votos todavía.</div></div></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const API = 'http://localhost:8000';
+  let token = '';
+  let currentUser = { username:'', id:null };
+  let cartaActual = null;
+  let postActualId = null;
+
+  // AUTH
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active',(i===0)===(tab==='login')));
+    document.getElementById('login-form').classList.toggle('hidden', tab!=='login');
+    document.getElementById('register-form').classList.toggle('hidden', tab!=='register');
+  }
+
+  async function doLogin() {
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value;
+    const errEl = document.getElementById('login-error');
+    errEl.classList.add('hidden');
+    const form = new URLSearchParams();
+    form.append('username', username); form.append('password', password);
+    try {
+      const res = await fetch(`${API}/login`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:form});
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail||'Error');
+      token = data.access_token;
+      currentUser.username = username;
+      document.getElementById('sidebar-username').textContent = username;
+      document.getElementById('dash-subtitle').textContent = `Bienvenido, ${username}. El consejo te aguarda.`;
+      document.getElementById('auth-screen').style.display = 'none';
+      document.getElementById('app-screen').style.display = 'block';
+      loadDashboard();
+    } catch(e) { errEl.textContent = e.message; errEl.classList.remove('hidden'); }
+  }
+
+  async function doRegister() {
+    const username = document.getElementById('reg-username').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value;
+    const errEl = document.getElementById('reg-error'), okEl = document.getElementById('reg-success');
+    errEl.classList.add('hidden'); okEl.classList.add('hidden');
+    try {
+      const res = await fetch(`${API}/registro`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,email,password})});
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail||'Error');
+      okEl.textContent = '✓ Cuenta creada. Ya podés iniciar sesión.';
+      okEl.classList.remove('hidden');
+      setTimeout(() => switchTab('login'), 1500);
+    } catch(e) { errEl.textContent = e.message; errEl.classList.remove('hidden'); }
+  }
+
+  function logout() {
+    token=''; currentUser={username:'',id:null};
+    document.getElementById('auth-screen').style.display='flex';
+    document.getElementById('app-screen').style.display='none';
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key==='Enter' && document.getElementById('auth-screen').style.display!=='none')
+      if (!document.getElementById('login-form').classList.contains('hidden')) doLogin();
+  });
+
+  // NAV
+  function showPage(name, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(`page-${name}`).classList.add('active');
+    if (btn) btn.classList.add('active');
+    if (name==='mazos') loadMazos();
+    if (name==='foro') { loadPosts(); document.getElementById('post-detalle').classList.add('hidden'); document.getElementById('posts-list').style.display='block'; }
+    if (name==='ranking') loadRanking();
+    if (name==='dashboard') loadDashboard();
+  }
+
+  // HELPERS
+  function authHeaders() { return {'Authorization':`Bearer ${token}`,'Content-Type':'application/json'}; }
+  function toast(msg, type='success') {
+    const el = document.getElementById('toast');
+    el.textContent=msg; el.className=type; el.style.display='block';
+    setTimeout(()=>el.style.display='none',3000);
+  }
+  function esc(str) { return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  // DASHBOARD
+  async function loadDashboard() {
+    try {
+      const [mR,pR,rR] = await Promise.all([
+        fetch(`${API}/mazos`,{headers:authHeaders()}),
+        fetch(`${API}/posts`),
+        fetch(`${API}/ranking`)
+      ]);
+      const mazos = mR.ok ? await mR.json() : [];
+      const posts = pR.ok ? await pR.json() : [];
+      const ranking = rR.ok ? await rR.json() : [];
+      document.getElementById('stat-mazos').textContent = mazos.length;
+      document.getElementById('stat-posts').textContent = posts.length;
+      document.getElementById('stat-ranking').textContent = ranking.length;
+      const el = document.getElementById('dash-mazos-list');
+      if (!mazos.length) {
+        el.innerHTML=`<div class="empty-state"><div class="empty-icon">📚</div><div class="empty-text">Aún no has creado ningún mazo.</div></div>`;
+      } else {
+        el.innerHTML = mazos.slice(-3).reverse().map(m=>`
+          <div class="card">
+            <div class="card-header"><div class="card-title">${esc(m.nombre)}</div><span class="badge badge-red">${esc(m.formato)}</span></div>
+            <div class="card-desc">Comandante: <em>${esc(m.comandante)}</em></div>
+          </div>`).join('');
+      }
+    } catch {}
+  }
+
+  // MAZOS
+  async function crearMazo(source) {
+    const nombre = document.getElementById(source==='dash'?'dash-mazo-nombre':'mazo-nombre').value.trim();
+    const comandante = document.getElementById(source==='dash'?'dash-mazo-comandante':'mazo-comandante').value.trim();
+    const desc = document.getElementById(source==='dash'?'dash-mazo-desc':'mazo-desc').value.trim();
+    const formato = source==='dash'?'commander':document.getElementById('mazo-formato').value;
+    if (!nombre||!comandante) return toast('Nombre y comandante son obligatorios','error');
+    try {
+      const res = await fetch(`${API}/mazos`,{method:'POST',headers:authHeaders(),body:JSON.stringify({nombre,comandante,descripcion:desc||null,formato})});
+      if (!res.ok) throw new Error((await res.json()).detail);
+      toast('Mazo creado ✓');
+      document.getElementById(source==='dash'?'dash-mazo-nombre':'mazo-nombre').value='';
+      document.getElementById(source==='dash'?'dash-mazo-comandante':'mazo-comandante').value='';
+      source==='dash'?loadDashboard():loadMazos();
+    } catch(e) { toast(e.message||'Error','error'); }
+  }
+
+  async function loadMazos() {
+    try {
+      const res = await fetch(`${API}/mazos`,{headers:authHeaders()});
+      const mazos = res.ok?await res.json():[];
+      const el = document.getElementById('mazos-list');
+      if (!mazos.length) {
+        el.innerHTML=`<div class="empty-state"><div class="empty-icon">📚</div><div class="empty-text">No tienes mazos todavía.</div></div>`;
+      } else {
+        el.innerHTML = mazos.map(m=>`
+          <div class="card">
+            <div class="card-header"><div class="card-title">${esc(m.nombre)}</div><span class="badge badge-red">${esc(m.formato)}</span></div>
+            <div class="card-desc">Comandante: <em>${esc(m.comandante)}</em>${m.descripcion?' — '+esc(m.descripcion):''}</div>
+            <div class="card-desc" style="margin-top:4px;font-size:13px;color:var(--muted)">ID del mazo: ${m.id}</div>
+            <div class="card-actions"><button class="btn btn-danger btn-sm" onclick="eliminarMazo(${m.id})">Eliminar</button></div>
+          </div>`).join('');
+      }
+    } catch {}
+  }
+
+  async function eliminarMazo(id) {
+    try {
+      const res = await fetch(`${API}/mazos/${id}`,{method:'DELETE',headers:authHeaders()});
+      if (!res.ok) throw new Error((await res.json()).detail);
+      toast('Mazo eliminado'); loadMazos(); loadDashboard();
+    } catch(e) { toast(e.message||'Error','error'); }
+  }
+
+  // CARTAS / SCRYFALL
+  async function buscarCarta() {
+    const nombre = document.getElementById('carta-buscar').value.trim();
+    const errEl = document.getElementById('carta-error');
+    const grid = document.getElementById('cartas-grid');
+    const detalle = document.getElementById('carta-detalle');
+    errEl.classList.add('hidden');
+    grid.innerHTML = '';
+    detalle.classList.remove('visible');
+    if (!nombre) return;
+    try {
+      const res = await fetch(`${API}/cartas/buscar?nombre=${encodeURIComponent(nombre)}`);
+      if (!res.ok) throw new Error('No se encontraron cartas');
+      const cartas = await res.json();
+      if (!cartas.length) throw new Error('No se encontraron cartas');
+      grid.innerHTML = cartas.map((c,i) => `
+        <div class="carta-card" onclick="seleccionarCarta(${i})">
+          ${c.imagen ? `<img src="${c.imagen}" alt="${esc(c.nombre)}"/>` : `<div style="height:140px;background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px">Sin imagen</div>`}
+          <div class="carta-card-info">
+            <div class="carta-card-nombre">${esc(c.nombre)}</div>
+            <div class="carta-card-precio">${c.precio_usd !== 'N/A' ? 'USD $'+c.precio_usd : '—'}</div>
+          </div>
+        </div>`).join('');
+      window._cartasResultado = cartas;
+    } catch(e) { errEl.textContent = e.message; errEl.classList.remove('hidden'); }
+  }
+
+  function seleccionarCarta(index) {
+    const carta = window._cartasResultado[index];
+    cartaActual = carta;
+    const detalle = document.getElementById('carta-detalle');
+    document.getElementById('carta-img').src = carta.imagen || '';
+    document.getElementById('carta-nombre').textContent = carta.nombre;
+    document.getElementById('carta-tipo').textContent = carta.tipo;
+    document.getElementById('carta-mana').textContent = carta.mana ? `Coste de maná: ${carta.mana}` : '';
+    document.getElementById('carta-texto').textContent = carta.texto;
+    document.getElementById('carta-precio').innerHTML = `
+      ${carta.precio_usd !== 'N/A' ? `<span>TCGPlayer: USD $${carta.precio_usd}</span>` : ''}
+      ${carta.precio_ck !== 'N/A' ? `<span style="margin-left:12px">Card Kingdom: USD $${carta.precio_ck}</span>` : ''}
+      ${carta.precio_usd === 'N/A' && carta.precio_ck === 'N/A' ? 'Precio no disponible' : ''}
+    `;
+    detalle.classList.add('visible');
+    detalle.scrollIntoView({ behavior:'smooth', block:'start' });
+    document.getElementById('voto-carta-nombre').value = carta.nombre;
+    document.getElementById('voto-carta-id').value = carta.id;
+  }
+
+  async function agregarCartaAlMazo() {
+    if (!cartaActual) return toast('Primero buscá una carta','error');
+    const mazoId = document.getElementById('agregar-mazo-id').value.trim();
+    const cantidad = parseInt(document.getElementById('agregar-cantidad').value)||1;
+    if (!mazoId) return toast('Ingresá el ID del mazo','error');
+    try {
+      const res = await fetch(`${API}/mazos/${mazoId}/cartas`,{
+        method:'POST',headers:authHeaders(),
+        body:JSON.stringify({carta_id:cartaActual.id,nombre_carta:cartaActual.nombre,cantidad})
+      });
+      if (!res.ok) throw new Error((await res.json()).detail);
+      toast(`${cartaActual.nombre} agregada ✓`);
+    } catch(e) { toast(e.message||'Error','error'); }
+  }
+
+  function preVotar() {
+    if (!cartaActual) return;
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    document.querySelectorAll('.nav-item')[4].classList.add('active');
+    showPage('ranking', null);
+  }
+
+  // FORO
+  async function loadPosts() {
+    try {
+      const res = await fetch(`${API}/posts`);
+      const posts = res.ok?await res.json():[];
+      const el = document.getElementById('posts-list');
+      if (!posts.length) {
+        el.innerHTML=`<div class="empty-state"><div class="empty-icon">💬</div><div class="empty-text">El foro está vacío. ¡Sé el primero!</div></div>`;
+      } else {
+        el.innerHTML = [...posts].reverse().map(p=>`
+          <div class="card" style="cursor:pointer" onclick="verPost(${p.id},'${esc(p.titulo)}','${esc(p.contenido)}')">
+            <div class="card-header"><div class="card-title">${esc(p.titulo)}</div><span class="badge badge-gray">Ver →</span></div>
+            <div class="card-desc">${esc(p.contenido).substring(0,120)}${p.contenido.length>120?'...':''}</div>
+          </div>`).join('');
+      }
+    } catch {}
+  }
+
+  async function crearPost() {
+    const titulo = document.getElementById('post-titulo').value.trim();
+    const contenido = document.getElementById('post-contenido').value.trim();
+    if (!titulo||!contenido) return toast('Completá título y contenido','error');
+    try {
+      const res = await fetch(`${API}/posts`,{method:'POST',headers:authHeaders(),body:JSON.stringify({titulo,contenido})});
+      if (!res.ok) throw new Error((await res.json()).detail);
+      toast('Post publicado ✓');
+      document.getElementById('post-titulo').value='';
+      document.getElementById('post-contenido').value='';
+      loadPosts();
+    } catch(e) { toast(e.message||'Error','error'); }
+  }
+
+  function verPost(id, titulo, contenido) {
+    postActualId = id;
+    document.getElementById('posts-list').style.display='none';
+    document.getElementById('post-detalle').classList.remove('hidden');
+    document.getElementById('detalle-titulo').textContent = titulo;
+    document.getElementById('detalle-contenido').textContent = contenido;
+    loadComentarios(id);
+  }
+
+  function volverAlForo() {
+    postActualId = null;
+    document.getElementById('post-detalle').classList.add('hidden');
+    document.getElementById('posts-list').style.display='block';
+  }
+
+  async function loadComentarios(postId) {
+    try {
+      const res = await fetch(`${API}/posts/${postId}/comentarios`);
+      const comentarios = res.ok?await res.json():[];
+      const el = document.getElementById('comentarios-list');
+      if (!comentarios.length) {
+        el.innerHTML=`<div class="empty-state" style="padding:20px 0"><div class="empty-text">Sin comentarios aún.</div></div>`;
+      } else {
+        el.innerHTML = comentarios.map(c=>`
+          <div class="card" style="margin-bottom:8px">
+            <div class="card-desc">${esc(c.contenido)}</div>
+          </div>`).join('');
+      }
+    } catch {}
+  }
+
+  async function crearComentario() {
+    const contenido = document.getElementById('comentario-texto').value.trim();
+    if (!contenido||!postActualId) return toast('Escribí algo primero','error');
+    try {
+      const res = await fetch(`${API}/posts/${postActualId}/comentarios`,{method:'POST',headers:authHeaders(),body:JSON.stringify({contenido})});
+      if (!res.ok) throw new Error((await res.json()).detail);
+      toast('Comentario agregado ✓');
+      document.getElementById('comentario-texto').value='';
+      loadComentarios(postActualId);
+    } catch(e) { toast(e.message||'Error','error'); }
+  }
+
+  // RANKING
+  async function loadRanking() {
+    try {
+      const res = await fetch(`${API}/ranking`);
+      const ranking = res.ok?await res.json():[];
+      const el = document.getElementById('ranking-list');
+      if (!ranking.length) {
+        el.innerHTML=`<div class="empty-state"><div class="empty-icon">🏆</div><div class="empty-text">Sin votos todavía.</div></div>`;
+      } else {
+        el.innerHTML = ranking.map((r,i)=>`
+          <div class="ranking-row">
+            <div class="ranking-num">#${i+1}</div>
+            <div class="ranking-nombre">${esc(r.nombre)}</div>
+            <div class="ranking-votos">${r.votos} voto${r.votos!==1?'s':''}</div>
+          </div>`).join('');
+      }
+    } catch {}
+  }
+
+  async function votarCarta() {
+    const nombre = document.getElementById('voto-carta-nombre').value.trim();
+    const id = document.getElementById('voto-carta-id').value.trim();
+    if (!nombre||!id) return toast('Buscá una carta primero en "Buscar Cartas"','error');
+    try {
+      const res = await fetch(`${API}/votos`,{method:'POST',headers:authHeaders(),body:JSON.stringify({carta_id:id,nombre_carta:nombre})});
+      if (!res.ok) throw new Error((await res.json()).detail);
+      toast(`Voto registrado para ${nombre} ✓`);
+      loadRanking();
+    } catch(e) { toast(e.message||'Error','error'); }
+  }
+</script>
+</body>
+</html>
